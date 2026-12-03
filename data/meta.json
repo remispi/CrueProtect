@@ -1,0 +1,47 @@
+{
+  "genere_le": "2026-12-03T08:43:09+00:00",
+  "simule": false,
+  "nb_batiments": 2504,
+  "sources": {
+    "communes": {
+      "source": "geo.api.gouv.fr (SIREN 200058519)",
+      "reel": true
+    },
+    "zones_inondables": {
+      "source": "Géorisques – TRI Métropole francilienne (WFS)",
+      "reel": true
+    },
+    "nappes": {
+      "source": "Géorisques / BRGM – remontées de nappe (WMS)",
+      "reel": true
+    },
+    "catnat": {
+      "source": "Géorisques – base GASPAR CatNat",
+      "reel": true
+    },
+    "batiments": {
+      "source": "BDNB (CSTB) – open data",
+      "reel": true
+    },
+    "altitude": {
+      "source": "BDNB / IGN RGE ALTI",
+      "reel": true
+    },
+    "seine": {
+      "source": "IGN BD TOPO – cours d'eau",
+      "reel": true
+    },
+    "filosofi": {
+      "source": "INSEE Filosofi 2019 – carreaux 200 m (Géoplateforme)",
+      "reel": true
+    },
+    "sous_sol_rdc": {
+      "source": "Estimé par règle (année de construction, zone PPRI)",
+      "reel": false
+    },
+    "portefeuille_assureur": {
+      "source": "Portefeuille fictif (≈ 60 % des bâtiments tirés au hasard)",
+      "reel": false
+    }
+  }
+}
