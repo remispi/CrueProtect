@@ -63,6 +63,22 @@ h2, h3, h4 { margin: 0; }
 .btn-icone { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ligne); background: var(--blanc); font-size: 17px; color: var(--encre-2); flex: none; }
 .badge-simule { background: #fde8e6; color: var(--rouge); border: 1px solid #f3b8b2; padding: 4px 10px; border-radius: 99px; font-weight: 700; font-size: 12px; white-space: nowrap; }
 
+/* barre supérieure : navy du logo */
+.barre-haut { --navy: #03132f; --navy-2: #0c2550; --navy-ligne: #1f3d6e; background: var(--navy); border-bottom-color: var(--navy); color: #fff; }
+.barre-haut .marque { color: #fff; }
+.barre-haut .mot-marque small { color: #6fb3ff; }
+.barre-haut .select-commune { background: var(--navy-2); border-color: var(--navy-ligne); color: #fff; }
+.barre-haut .select-commune option { background: #fff; color: var(--encre); }
+.barre-haut .segmente { background: var(--navy-2); border-color: var(--navy-ligne); }
+.barre-haut .segmente button { color: #b9cbe6; }
+.barre-haut .segmente button:hover:not(.actif) { color: #fff; }
+.barre-haut .segmente button.actif { background: #2f80e0; color: #fff; }
+.barre-haut .btn-icone { background: var(--navy-2); border-color: var(--navy-ligne); color: #dbe7f7; }
+.barre-haut .badge-vigi { background: var(--navy-2); border-color: var(--navy-ligne); color: #fff; }
+.barre-haut .badge-vigi[style] { border-color: transparent; }
+.barre-haut .popover { color: var(--encre); }
+.barre-haut :focus-visible { outline-color: #6fb3ff; }
+
 .zone-carte { position: relative; min-width: 0; min-height: 0; }
 .carte { position: absolute; inset: 0; background: #e9eef1; }
 .fond-carte { filter: saturate(0.35) brightness(1.04); }
