@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.jpg" alt="CrueProtect" width="260"></p>
+
 # CrueProtect
 
 **Prévenir les inondations dans les logements collectifs de la Communauté d'agglomération Saint Germain Boucles de Seine (CASGBS).**

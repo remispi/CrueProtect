@@ -106,6 +106,7 @@ export default function App() {
   if (erreur)
     return (
       <div className="ecran-etat">
+        <img src="./logo-embleme.png" alt="" width="72" height="72" style={{ margin: '0 auto' }} />
         <h1>CrueProtect</h1>
         <p className="erreur">{erreur}</p>
         <button className="btn primaire" onClick={charger}>Réessayer</button>
@@ -116,11 +117,11 @@ export default function App() {
     <div className={`app ${panneauOuvert ? '' : 'panneau-ferme'}`}>
       <header className="barre-haut">
         <div className="marque">
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-            <path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z" fill="#0b4f6c" />
-            <path d="M6.5 13c1.2 0 1.2 1 2.4 1s1.2-1 2.4-1 1.2 1 2.4 1 1.2-1 2.4-1 1.2 1 1.4 1" stroke="#9fe0ff" strokeWidth="1.6" fill="none" />
-          </svg>
-          <span>CrueProtect</span>
+          <img src="./logo-embleme.png" alt="" width="34" height="34" />
+          <span className="mot-marque" aria-label="CrueProtect">
+            <b>CRUE</b>
+            <small>PROTECT</small>
+          </span>
         </div>
         <select
           className="select-commune"

@@ -3,12 +3,15 @@ from __future__ import annotations
 
 import io
 from datetime import date
+from pathlib import Path
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+LOGO = Path(__file__).parent / "assets" / "embleme.png"
 
 
 def euros(x: float) -> str:
@@ -27,13 +30,15 @@ def generer(territoire: str, synthese: dict, top: list[dict], budget: dict | Non
     ss = getSampleStyleSheet()
     h1 = ParagraphStyle("h1", parent=ss["Title"], fontSize=17, spaceAfter=2, alignment=0)
     h2 = ParagraphStyle("h2", parent=ss["Heading3"], fontSize=11, spaceBefore=6, spaceAfter=3,
-                        textColor=colors.HexColor("#0b4f6c"))
+                        textColor=colors.HexColor("#0d3f86"))
     p = ParagraphStyle("p", parent=ss["BodyText"], fontSize=8.5, leading=11)
     small = ParagraphStyle("s", parent=p, fontSize=7, leading=9, textColor=colors.HexColor("#555555"))
-    el = [Paragraph(f"CrueProtect – Prévention des inondations : {territoire}", h1),
-          Paragraph(f"Note de synthèse pour les élus – {date.today().strftime('%d/%m/%Y')}"
-                    + (" – <b>DONNÉES SIMULÉES</b>" if simule else ""), small),
-          Spacer(1, 4)]
+    titre = [Paragraph(f"CrueProtect – Prévention des inondations : {territoire}", h1),
+             Paragraph(f"Note de synthèse pour les élus – {date.today().strftime('%d/%m/%Y')}"
+                       + (" – <b>DONNÉES SIMULÉES</b>" if simule else ""), small)]
+    entete = Table([[Image(str(LOGO), 16 * mm, 16 * mm), titre]], colWidths=[20 * mm, None])
+    entete.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (0, 0), 0)]))
+    el = [entete, Spacer(1, 4)]
 
     kpi = [["Immeubles collectifs\nanalysés", "Immeubles\nà risque élevé", "Habitants\nexposés",
             "Dommages estimés\n(crue type 1910)", "Coût annuel\nmoyen attendu"],
@@ -56,7 +61,7 @@ def generer(territoire: str, synthese: dict, top: list[dict], budget: dict | Non
                      euros(b["dommages"]["reference"])])
     t = Table(rows, colWidths=[7 * mm, 62 * mm, 30 * mm, 12 * mm, 15 * mm, 18 * mm, 13 * mm, 24 * mm], repeatRows=1)
     t.setStyle(TableStyle([
-        ("FONTSIZE", (0, 0), (-1, -1), 7.5), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0b4f6c")),
+        ("FONTSIZE", (0, 0), (-1, -1), 7.5), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0d3f86")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("ROWBACKGROUNDS", (0, 1), (-1, -1),
                                                        [colors.white, colors.HexColor("#f4f7f9")]),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 2),
