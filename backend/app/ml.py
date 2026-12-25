@@ -7,8 +7,6 @@ le modèle sert surtout à vérifier quelles variables pèsent réellement dans 
 from __future__ import annotations
 
 import numpy as np
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import cross_val_score
 
 VARIABLES = {
     "zone_tri": "Zone inondable (TRI)",
@@ -41,6 +39,10 @@ def _row(b):
 
 
 def entrainer(batiments: list[dict]) -> dict:
+    # Import différé : scikit-learn pèse plus de la moitié du démarrage et seul /api/modele s'en sert.
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.model_selection import cross_val_score
+
     X = np.array([_row(b) for b in batiments], dtype=float)
     y = np.array([b["priorite"] for b in batiments])
     rf = RandomForestRegressor(n_estimators=200, max_depth=8, random_state=0, n_jobs=-1)
