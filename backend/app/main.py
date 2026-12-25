@@ -3,6 +3,7 @@ intégrable telle quelle dans une iframe."""
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -46,10 +47,6 @@ def donnees():
 @lru_cache
 def modele_ml():
     return ml.entrainer(donnees()["batiments"])
-
-
-def poids_q(w_exposition: float, w_social: float, w_dommages: float) -> dict:
-    return {"exposition": w_exposition, "social": w_social, "dommages": w_dommages}
 
 
 def filtrer(commune: str | None, poids: dict) -> list[dict]:
@@ -162,13 +159,12 @@ def api_modele():
 def api_rapport(commune: str | None = None, budget: float = Query(0, ge=0),
                 w_exposition: float = 0.5, w_social: float = 0.25, w_dommages: float = 0.25):
     d = donnees()
-    poids = poids_q(w_exposition, w_social, w_dommages)
+    poids = {"exposition": w_exposition, "social": w_social, "dommages": w_dommages}
     tot = sum(poids.values()) or 1
     poids = {k: v / tot for k, v in poids.items()}
     bats = filtrer(commune, poids)
     top = sorted(bats, key=lambda b: -b["priorite"])[:12]
-    terr = d["noms"].get(commune, "Communauté d'agglomération Saint Germain Boucles de Seine") if commune else \
-        "Communauté d'agglomération Saint Germain Boucles de Seine"
+    terr = d["noms"].get(commune, "Communauté d'agglomération Saint Germain Boucles de Seine")
     bud = optimisation.optimiser(bats, budget) if budget > 0 else None
     pdf = rapport.generer(terr, synthese(bats), top, bud, poids, d["noms"], d["meta"]["simule"])
     nom = f"CrueProtect_{(d['noms'].get(commune) or 'agglomeration').replace(' ', '_')}.pdf"
@@ -181,5 +177,6 @@ if DIST.exists():
 
     @app.get("/{chemin:path}", include_in_schema=False)
     def spa(chemin: str):
-        f = DIST / chemin
-        return FileResponse(f if chemin and f.is_file() else DIST / "index.html")
+        # Un chemin avec « .. » ou un disque absolu ne doit jamais sortir de DIST.
+        f = Path(os.path.normpath(DIST / chemin))
+        return FileResponse(f if f.is_relative_to(DIST) and f.is_file() else DIST / "index.html")

@@ -15,7 +15,7 @@ export function Jauge({ libelle, valeur }: { libelle: string; valeur: number }) 
   )
 }
 
-export function Squelette({ lignes = 5 }: { lignes?: number }) {
+export function Squelette({ lignes }: { lignes: number }) {
   return (
     <div className="squelette" aria-busy="true" aria-label="Chargement">
       {Array.from({ length: lignes }, (_, i) => (
@@ -56,8 +56,8 @@ export function Onglets<T extends string>({
 
 export type Tri<K extends string> = { cle: K; desc: boolean }
 
-export function useTri<K extends string>(initial: K, desc = true) {
-  const [tri, setTri] = useState<Tri<K>>({ cle: initial, desc })
+export function useTri<K extends string>(initial: K) {
+  const [tri, setTri] = useState<Tri<K>>({ cle: initial, desc: true })
   const basculer = (cle: K) => setTri((t) => (t.cle === cle ? { cle, desc: !t.desc } : { cle, desc: true }))
   const entete = (cle: K, libelle: string, num = true) => (
     <th

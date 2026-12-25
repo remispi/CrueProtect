@@ -68,15 +68,6 @@ export interface Vigilance {
   erreur?: string
 }
 
-export interface Synthese {
-  nb_batiments: number
-  nb_logements: number
-  nb_a_risque: number
-  habitants_exposes: number
-  dommages_reference: number
-  dommages_annuels: number
-}
-
 export interface Budget {
   budget: number
   cout_total: number

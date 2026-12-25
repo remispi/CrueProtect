@@ -96,9 +96,9 @@ def bilan_dommages(b: dict, c: dict, mesures: frozenset = frozenset()) -> dict:
     par_scenario = {}
     for s in SCENARIOS:
         h = hauteur_eau(b["zone_tri"], s)
-        par_scenario[s] = sum(dommages_evenement(b, c, h, nappe, mesures).values())
+        par_scenario[s] = sum(dommages_evenement(b, c, h, False, mesures).values())
     d_nappe = sum(dommages_evenement(b, c, 0.0, nappe, mesures).values()) if nappe else 0.0
-    # coût annuel moyen : somme des probabilités × dommages, en ne comptant que le surcroît de chaque scénario
+    # coût annuel moyen : somme des probabilités × dommages ; la nappe est ajoutée une seule fois, à part
     eal = 0.0
     if b["zone_tri"]:
         eal = sum(PROBA[s] * par_scenario[s] for s in SCENARIOS)
@@ -144,7 +144,7 @@ def interventions(b: dict, c: dict, base: dict) -> list[dict]:
                     "evite_reference": round(evite_ref, -2),
                     "reduction_pct": round(100 * evite_ref / base["reference"]) if base["reference"] else 0,
                     "evite_10ans": round(10 * evite_an, -2),
-                    "ratio_10ans": round(10 * evite_an / it["cout"], 3) if it["cout"] else 0})
+                    "ratio_10ans": round(10 * evite_an / it["cout"], 3)})
     return sorted(out, key=lambda x: -x["ratio_10ans"])
 
 

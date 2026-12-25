@@ -11,11 +11,12 @@ echo   ------------------------------------------------
 echo.
 
 rem --- 1. Environnement Python (premier lancement uniquement)
-if not exist ".venv\Scripts\python.exe" (
+if not exist ".venv\installe.ok" (
   where python >nul 2>nul || (echo [ERREUR] Python 3.11+ est requis : https://www.python.org/downloads/ & pause & exit /b 1)
   echo [1/3] Creation de l'environnement Python...
   python -m venv .venv || (echo [ERREUR] Creation de l'environnement impossible. & pause & exit /b 1)
   ".venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check -r backend\requirements.txt || (echo [ERREUR] Installation des dependances Python impossible. & pause & exit /b 1)
+  echo ok> ".venv\installe.ok"
 ) else (
   echo [1/3] Environnement Python : OK
 )
