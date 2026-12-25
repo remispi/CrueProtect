@@ -14,8 +14,7 @@ rem --- 1. Environnement Python (premier lancement uniquement)
 if not exist ".venv\Scripts\python.exe" (
   where python >nul 2>nul || (echo [ERREUR] Python 3.11+ est requis : https://www.python.org/downloads/ & pause & exit /b 1)
   echo [1/3] Creation de l'environnement Python...
-  python -m venv .venv || (echo [ERREUR] Creation de l'environnement impossible. & pause & exit /b 1)
-  ".venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check -r backend\requirements.txt || (echo [ERREUR] Installation des dependances Python impossible. & pause & exit /b 1)
+  call :installer_uv || call :installer_pip || (pause & exit /b 1)
 ) else (
   echo [1/3] Environnement Python : OK
 )
@@ -40,3 +39,15 @@ if not defined NOBROWSER start "" /b powershell -NoProfile -WindowStyle Hidden -
 echo.
 echo Serveur arrete.
 pause
+exit /b
+
+rem --- Installation des dependances Python : uv (quelques secondes) s'il est present, sinon pip
+:installer_uv
+where uv >nul 2>nul || exit /b 1
+uv venv --quiet --seed --python python .venv || exit /b 1
+uv pip install --quiet --python .venv\Scripts\python.exe -r backend\requirements.txt
+exit /b
+
+:installer_pip
+python -m venv .venv || (echo [ERREUR] Creation de l'environnement impossible. & exit /b 1)
+".venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check -r backend\requirements.txt || (echo [ERREUR] Installation des dependances Python impossible. & exit /b 1)
