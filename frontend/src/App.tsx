@@ -5,7 +5,7 @@ import { BadgeVigicrues, BandeauAlerte, Legende, ModaleSources, SyntheseCommune 
 import EspaceAssureur from './components/EspaceAssureur'
 import EspaceCollectivite from './components/EspaceCollectivite'
 import FicheBatiment from './components/FicheBatiment'
-import { SEUIL_PRIORITAIRE, concerne, euros, nombre, priorite } from './format'
+import { POIDS_DEFAUT, SEUIL_PRIORITAIRE, concerne, euros, nombre, priorite } from './format'
 
 type Role = 'collectivite' | 'assureur'
 const params = new URLSearchParams(window.location.search)
@@ -16,13 +16,14 @@ export default function App() {
   const [communes, setCommunes] = useState<GeoJSON.FeatureCollection | null>(null)
   const [epci, setEpci] = useState<GeoJSON.Feature | null>(null)
   const [zones, setZones] = useState<GeoJSON.FeatureCollection | null>(null)
+  const [zonesErreur, setZonesErreur] = useState(false)
   const [seine, setSeine] = useState<GeoJSON.Feature | null>(null)
   const [vigilance, setVigilance] = useState<Vigilance | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
 
   const [commune, setCommune] = useState<string | null>(params.get('commune'))
   const [role, setRole] = useState<Role>(params.get('role') === 'assureur' ? 'assureur' : 'collectivite')
-  const [poids, setPoids] = useState<Poids>({ exposition: 0.5, social: 0.25, dommages: 0.25 })
+  const [poids, setPoids] = useState<Poids>(POIDS_DEFAUT)
   const [selection, setSelection] = useState<string | null>(null)
   const [communeOuverte, setCommuneOuverte] = useState<string | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
@@ -36,6 +37,7 @@ export default function App() {
 
   const charger = useCallback(() => {
     setErreur(null)
+    setZonesErreur(false)
     Promise.all([api.meta(), api.batiments(), api.communes(), api.epci()])
       .then(([m, b, c, e]) => {
         setMeta(m)
@@ -44,7 +46,7 @@ export default function App() {
         setEpci(e)
       })
       .catch(() => setErreur("Impossible de joindre le serveur CrueProtect. Vérifiez qu'il est lancé, puis réessayez."))
-    api.zones().then(setZones).catch(() => undefined)
+    api.zones().then(setZones).catch(() => setZonesErreur(true))
     api.seine().then(setSeine).catch(() => undefined)
   }, [])
   useEffect(charger, [charger])
@@ -184,7 +186,7 @@ export default function App() {
             ⌖
           </button>
         </div>
-        <Legende couches={couches} setCouches={setCouches} role={role} surlignage={libSurlignage} />
+        <Legende couches={couches} setCouches={setCouches} role={role} surlignage={libSurlignage} zonesErreur={zonesErreur} />
         {commune && (
           <div className="filtre-actif">
             Filtre : <strong>{noms[commune]}</strong>
@@ -198,14 +200,16 @@ export default function App() {
           {panneauOuvert ? '›' : '‹'}
         </button>
         <div className="panneau-contenu">
-          {selection ? (
+          {!meta ? (
+            <div className="onglet-corps"><p className="aide">Chargement…</p></div>
+          ) : selection ? (
             <FicheBatiment id={selection} poids={poids} role={role} onFermer={() => setSelection(null)} />
           ) : communeOuverte ? (
             <SyntheseCommune
               code={communeOuverte}
               nom={noms[communeOuverte]}
               batiments={batiments}
-              seuil={meta?.seuil_risque ?? 40}
+              seuil={meta.seuil_risque}
               estFiltree={commune === communeOuverte}
               onFiltrer={(c) => { choisirCommune(c); setCommuneOuverte(c) }}
               onFermer={() => setCommuneOuverte(null)}
@@ -241,8 +245,6 @@ export default function App() {
                 </ol>
               )}
             </section>
-          ) : !meta ? (
-            <div className="onglet-corps"><p className="aide">Chargement…</p></div>
           ) : role === 'collectivite' ? (
             <EspaceCollectivite
               batiments={visibles}

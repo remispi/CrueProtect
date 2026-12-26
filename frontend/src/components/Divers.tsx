@@ -3,7 +3,6 @@ import { api, type Batiment, type Meta, type Modele, type Vigilance } from '../a
 import { LEGENDE, NIVEAUX, euros, nombre } from '../format'
 import { Kpi } from './ui'
 
-/* ------------------------------------------------------------------ Badge Vigicrues */
 export function BadgeVigicrues({
   vigilance,
   simulation,
@@ -73,7 +72,6 @@ export function BadgeVigicrues({
   )
 }
 
-/* ------------------------------------------------------------------ Bandeau d'alerte */
 export function BandeauAlerte({
   niveau,
   simule,
@@ -102,17 +100,18 @@ export function BandeauAlerte({
   )
 }
 
-/* ------------------------------------------------------------------ Légende */
 export function Legende({
   couches,
   setCouches,
   role,
   surlignage,
+  zonesErreur,
 }: {
   couches: { zones: boolean; nappes: boolean }
   setCouches: (c: { zones: boolean; nappes: boolean }) => void
   role: string
   surlignage: string | null
+  zonesErreur: boolean
 }) {
   const [replie, setReplie] = useState(window.innerWidth <= 760)
   return (
@@ -139,6 +138,7 @@ export function Legende({
               <input type="checkbox" checked={couches.zones} onChange={(e) => setCouches({ ...couches, zones: e.target.checked })} />
               Zones inondables (TRI Seine)
             </label>
+            {zonesErreur && <p className="erreur">Zones inondables indisponibles.</p>}
             {couches.zones && (
               <div className="zones-lib">
                 <span><i style={{ background: '#2171b5' }} /> fréquente</span>
@@ -157,7 +157,6 @@ export function Legende({
   )
 }
 
-/* ------------------------------------------------------------------ Synthèse commune */
 export function SyntheseCommune({
   code,
   nom,
@@ -201,11 +200,11 @@ export function SyntheseCommune({
   )
 }
 
-/* ------------------------------------------------------------------ Sources & méthode */
 export function ModaleSources({ meta, onFermer }: { meta: Meta; onFermer: () => void }) {
   const [modele, setModele] = useState<Modele | null>(null)
+  const [echec, setEchec] = useState(false)
   useEffect(() => {
-    api.modele().then(setModele).catch(() => undefined)
+    api.modele().then(setModele).catch(() => setEchec(true))
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onFermer()
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
@@ -254,7 +253,7 @@ export function ModaleSources({ meta, onFermer }: { meta: Meta; onFermer: () => 
             </div>
           </>
         ) : (
-          <p className="aide">Entraînement du modèle…</p>
+          <p className="aide">{echec ? 'Modèle indisponible.' : 'Entraînement du modèle…'}</p>
         )}
       </div>
     </div>

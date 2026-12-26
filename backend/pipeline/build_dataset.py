@@ -141,8 +141,7 @@ def fetch_nappe_raster(bbox):
 def fetch_catnat(code):
     d = get_json("https://georisques.gouv.fr/api/v1/gaspar/catnat",
                  {"code_insee": code, "page": 1, "page_size": 100})
-    n = sum(1 for x in d.get("data", []) if "inond" in (x.get("libelle_risque_jo") or "").lower())
-    return n
+    return sum(1 for x in d.get("data", []) if "inond" in (x.get("libelle_risque_jo") or "").lower())
 
 
 def fetch_seine(bbox):
@@ -178,8 +177,8 @@ def fetch_filosofi(bbox):
 
 # --------------------------------------------------------------------------- bdnb
 BDNB_FIELDS = ("batiment_groupe_id,libelle_adr_principale_ban,latitude,longitude,code_commune_insee,"
-               "nb_log,annee_construction,nb_niveau,hauteur_mean,surface_emprise_sol,altitude_sol_mean,"
-               "usage_niveau_1_txt,nom_qp,numero_immat_principal,mat_mur_txt")
+               "nb_log,annee_construction,nb_niveau,surface_emprise_sol,altitude_sol_mean,"
+               "usage_niveau_1_txt,nom_qp,numero_immat_principal")
 
 
 MIN_LOGEMENTS = 10  # on retient les immeubles d'au moins 10 logements
@@ -208,7 +207,7 @@ def fetch_bdnb(code):
 
 
 # --------------------------------------------------------------------------- simulé (repli)
-def simulated_buildings(communes, n_total=160):
+def simulated_buildings(communes):
     """Repli si la BDNB est inaccessible : bâtiments fictifs placés sur de vraies rues (API Adresse)."""
     log("!! BDNB inaccessible : génération d'un jeu SIMULÉ placé sur de vraies adresses (BAN)")
     rnd = random.Random(42)
@@ -217,7 +216,7 @@ def simulated_buildings(communes, n_total=160):
     rows = []
     for f in communes["features"]:
         code = f["properties"]["code"]
-        n = 14 if code in riveraines else 4
+        n = 11 if code in riveraines else 4
         res = get_json("https://api-adresse.data.gouv.fr/search/",
                        {"q": "rue", "citycode": code, "type": "housenumber", "limit": n})
         for a in res.get("features", []):
@@ -230,7 +229,7 @@ def simulated_buildings(communes, n_total=160):
                 "nb_niveau": rnd.randint(3, 10), "surface_emprise_sol": nb_log * 25, "altitude_sol_mean": None,
                 "nom_qp": None, "numero_immat_principal": None,
             })
-    return rows[:n_total] if len(rows) > n_total else rows
+    return rows
 
 
 # --------------------------------------------------------------------------- main
@@ -265,7 +264,6 @@ def main(force_simule=False):
         catnat[code] = fetch_catnat(code)
     log(f"  {catnat}")
 
-    sources = {}
     simule = force_simule
     rows = []
     if not force_simule:

@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type Batiment, type Budget, type Poids } from '../api'
-import { couleur, euros, nombre, priorite, telechargerCsv } from '../format'
+import { POIDS_DEFAUT, couleur, euros, nombre, priorite, telechargerCsv } from '../format'
 import { Kpi, Onglets, useTri } from './ui'
 
 interface Props {
@@ -39,7 +39,6 @@ export default function EspaceCollectivite(p: Props) {
   )
 }
 
-/* ------------------------------------------------------------------ Priorités */
 function Priorites({ batiments, noms, commune, poids, setPoids, seuilRisque, onBatiment }: Props) {
   const [recherche, setRecherche] = useState('')
   const [nb, setNb] = useState(25)
@@ -47,7 +46,8 @@ function Priorites({ batiments, noms, commune, poids, setPoids, seuilRisque, onB
     () =>
       batiments
         .map((b) => ({ ...b, prio: priorite(b.scores, poids) }))
-        .sort((a, b) => b.prio - a.prio),
+        .sort((a, b) => b.prio - a.prio)
+        .map((b, i) => ({ ...b, rang: i + 1 })),
     [batiments, poids],
   )
   const filtres = classes.filter((b) => b.adresse.toLowerCase().includes(recherche.toLowerCase()))
@@ -56,7 +56,7 @@ function Priorites({ batiments, noms, commune, poids, setPoids, seuilRisque, onB
   const exporter = () =>
     telechargerCsv(`priorites_${commune ? noms[commune] : 'agglomeration'}.csv`, [
       ['Rang', 'Adresse', 'Commune', 'Logements', 'Priorité', 'Exposition', 'Social', 'Dommages crue 1910 (€)', 'Identifiant BDNB'],
-      ...filtres.map((b, i) => [i + 1, b.adresse, noms[b.commune], b.nb_log, Math.round(b.prio), b.scores.exposition, b.scores.social, b.dommages.reference, b.id]),
+      ...filtres.map((b) => [b.rang, b.adresse, noms[b.commune], b.nb_log, Math.round(b.prio), b.scores.exposition, b.scores.social, b.dommages.reference, b.id]),
     ])
 
   return (
@@ -84,7 +84,7 @@ function Priorites({ batiments, noms, commune, poids, setPoids, seuilRisque, onB
             <output>{Math.round((poids[k] / (poids.exposition + poids.social + poids.dommages || 1)) * 100)} %</output>
           </label>
         ))}
-        <button className="lien" onClick={() => setPoids({ exposition: 0.5, social: 0.25, dommages: 0.25 })}>
+        <button className="lien" onClick={() => setPoids(POIDS_DEFAUT)}>
           Rétablir les valeurs par défaut
         </button>
       </details>
@@ -110,10 +110,10 @@ function Priorites({ batiments, noms, commune, poids, setPoids, seuilRisque, onB
         <p className="vide">Aucun immeuble ne correspond à « {recherche} ».</p>
       ) : (
         <ol className="liste-batiments">
-          {filtres.slice(0, nb).map((b, i) => (
+          {filtres.slice(0, nb).map((b) => (
             <li key={b.id}>
               <button onClick={() => onBatiment(b.id)}>
-                <span className="rang">{i + 1}</span>
+                <span className="rang">{b.rang}</span>
                 <span className="pastille" style={{ background: couleur(b.prio) }}>{Math.round(b.prio)}</span>
                 <span className="lb-texte">
                   <strong>{b.adresse}</strong>
@@ -136,10 +136,9 @@ function Priorites({ batiments, noms, commune, poids, setPoids, seuilRisque, onB
   )
 }
 
-/* ------------------------------------------------------------------ Communes */
-type CleCommune = 'nom' | 'nb' | 'risque' | 'habitants' | 'dommages' | 'prio'
+type CleCommune = 'nom' | 'nb' | 'risque' | 'habitants' | 'dommages'
 
-function Communes({ tous, noms, poids, seuilRisque, onCommune, commune }: Props) {
+function Communes({ tous, noms, seuilRisque, onCommune, commune }: Props) {
   const { tri, entete, trier } = useTri<CleCommune>('dommages')
   const lignes = useMemo(
     () =>
@@ -153,10 +152,9 @@ function Communes({ tous, noms, poids, seuilRisque, onCommune, commune }: Props)
           risque: r.length,
           habitants: r.reduce((s, b) => s + b.habitants, 0),
           dommages: bs.reduce((s, b) => s + b.dommages.reference, 0),
-          prio: bs.length ? bs.reduce((s, b) => s + priorite(b.scores, poids), 0) / bs.length : 0,
         }
       }),
-    [tous, noms, poids, seuilRisque],
+    [tous, noms, seuilRisque],
   )
   const max = Math.max(...lignes.map((l) => l.dommages), 1)
   const rows = trier(lignes, (l) => l[tri.cle])
@@ -195,17 +193,24 @@ function Communes({ tous, noms, poids, seuilRisque, onCommune, commune }: Props)
   )
 }
 
-/* ------------------------------------------------------------------ Budget */
 function SimulateurBudget({ commune, noms, budget, setBudget, poids, onBatiment }: Props) {
   const [montant, setMontant] = useState(500_000)
   const [charge, setCharge] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
 
+  // Ignore la réponse si la commune a changé ou si l'onglet est fermé entre-temps.
+  const portee = useRef<string | null | undefined>(undefined)
+  useEffect(() => {
+    portee.current = commune
+    return () => { portee.current = undefined }
+  }, [commune])
+
   const lancer = async () => {
     setCharge(true)
     setErreur(null)
     try {
-      setBudget(await api.budget(montant, commune))
+      const resultat = await api.budget(montant, commune)
+      if (portee.current === commune) setBudget(resultat)
     } catch {
       setErreur('La simulation a échoué. Vérifiez que le serveur est lancé.')
     } finally {

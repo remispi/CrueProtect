@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CircleMarker, GeoJSON, MapContainer, Pane, TileLayer, Tooltip, WMSTileLayer, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import type { Batiment, Poids } from '../api'
@@ -60,6 +60,8 @@ export default function Carte(p: Props) {
       },
     [p.zones],
   )
+  // En SVG et non en canvas : les zones vides laissent passer les clics vers les communes.
+  const [rendu] = useState(() => L.svg({ pane: 'batiments' }))
   // Les immeubles les plus prioritaires sont dessinés en dernier (au-dessus).
   const points = useMemo(
     () =>
@@ -128,6 +130,7 @@ export default function Carte(p: Props) {
           return (
             <CircleMarker
               key={b.id}
+              renderer={rendu}
               center={[b.lat, b.lon]}
               radius={choisi ? r + 4 : surligne ? r + 2 : r}
               pathOptions={{

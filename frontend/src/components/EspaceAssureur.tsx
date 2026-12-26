@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type Batiment, type Budget } from '../api'
 import { euros, nombre, telechargerCsv } from '../format'
 import { Kpi, Onglets, useTri } from './ui'
@@ -141,11 +141,22 @@ function Cofinancement({ commune, noms, budget, setBudget, onBatiment }: Props) 
   const [part, setPart] = useState(40)
   const [indemnise, setIndemnise] = useState(80)
   const [charge, setCharge] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+  // Ignore la réponse si la commune a changé ou si l'onglet est fermé entre-temps.
+  const portee = useRef<string | null | undefined>(undefined)
+  useEffect(() => {
+    portee.current = commune
+    return () => { portee.current = undefined }
+  }, [commune])
 
   const lancer = async () => {
     setCharge(true)
+    setErreur(null)
     try {
-      setBudget(await api.budget(montant, commune, true))
+      const resultat = await api.budget(montant, commune, true)
+      if (portee.current === commune) setBudget(resultat)
+    } catch {
+      setErreur('La simulation a échoué. Vérifiez que le serveur est lancé.')
     } finally {
       setCharge(false)
     }
@@ -171,6 +182,7 @@ function Cofinancement({ commune, noms, budget, setBudget, onBatiment }: Props) 
           {charge ? 'Calcul en cours…' : 'Sélectionner les travaux les plus rentables'}
         </button>
       </form>
+      {erreur && <p className="erreur">{erreur}</p>}
 
       <label className="curseur">
         <span>Part cofinancée par l'assureur</span>

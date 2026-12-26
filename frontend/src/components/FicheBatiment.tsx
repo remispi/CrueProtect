@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, type BatimentDetail, type Poids } from '../api'
 import { LIBELLE_ZONE, couleur, euros, nombre, priorite } from '../format'
-import { Jauge, Squelette } from './ui'
+import { Jauge, Kpi, Squelette } from './ui'
 
 interface Props {
   id: string
@@ -15,9 +15,13 @@ export default function FicheBatiment({ id, poids, role, onFermer }: Props) {
   const [erreur, setErreur] = useState<string | null>(null)
 
   useEffect(() => {
+    let actif = true
     setB(null)
     setErreur(null)
-    api.batiment(id).then(setB).catch(() => setErreur('Impossible de charger la fiche de ce bâtiment.'))
+    api.batiment(id)
+      .then((r) => { if (actif) setB(r) })
+      .catch(() => { if (actif) setErreur('Impossible de charger la fiche de ce bâtiment.') })
+    return () => { actif = false }
   }, [id])
 
   return (
@@ -37,6 +41,8 @@ export default function FicheBatiment({ id, poids, role, onFermer }: Props) {
 
 function Contenu({ b, poids, role }: { b: BatimentDetail; poids: Poids; role: Props['role'] }) {
   const prio = priorite(b.scores, poids)
+  const total = poids.exposition + poids.social + poids.dommages || 1
+  const pct = (x: number) => Math.round((x / total) * 100)
   const meilleures = b.interventions.filter((i) => i.ratio_10ans >= 0.5)
   const coutPrev = meilleures.reduce((s, i) => s + i.cout, 0)
   const evite = meilleures.reduce((s, i) => s + i.evite_10ans, 0)
@@ -67,8 +73,8 @@ function Contenu({ b, poids, role }: { b: BatimentDetail; poids: Poids; role: Pr
         <div>
           <strong>Score de priorité</strong>
           <p className="aide">
-            Moyenne pondérée : exposition {Math.round(poids.exposition * 100)} %, vulnérabilité sociale{' '}
-            {Math.round(poids.social * 100)} %, dommages {Math.round(poids.dommages * 100)} %.
+            Moyenne pondérée : exposition {pct(poids.exposition)} %, vulnérabilité sociale{' '}
+            {pct(poids.social)} %, dommages {pct(poids.dommages)} %.
           </p>
         </div>
       </div>
@@ -102,14 +108,8 @@ function Contenu({ b, poids, role }: { b: BatimentDetail; poids: Poids; role: Pr
 
       <h3>Dommages estimés</h3>
       <div className="kpis kpis-2">
-        <div className="kpi">
-          <span className="kpi-val">{euros(b.dommages.reference)}</span>
-          <span className="kpi-lib">en cas de crue type 1910</span>
-        </div>
-        <div className="kpi">
-          <span className="kpi-val">{euros(b.dommages.annuel)}</span>
-          <span className="kpi-lib">coût moyen par an (toutes crues)</span>
-        </div>
+        <Kpi valeur={euros(b.dommages.reference)} libelle="en cas de crue type 1910" />
+        <Kpi valeur={euros(b.dommages.annuel)} libelle="coût moyen par an (toutes crues)" />
       </div>
       <table className="tableau compact">
         <tbody>

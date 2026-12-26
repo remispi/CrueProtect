@@ -12,6 +12,8 @@ export const priorite = (s: Scores, w: Poids) => {
   return (s.exposition * w.exposition + s.social * w.social + s.dommages * w.dommages) / tot
 }
 
+export const POIDS_DEFAUT: Poids = { exposition: 0.5, social: 0.25, dommages: 0.25 }
+
 /** Vert → jaune → orange → rouge, lisible sur fond clair. */
 const PALIERS: [number, string][] = [
   [0, '#2e9d5b'],
