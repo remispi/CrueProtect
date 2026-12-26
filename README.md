@@ -22,7 +22,7 @@ MVP réalisé pour le hackathon Omnes Education × GEOMINNOV : *comment accompag
 
 Prérequis : Python 3.11+ et Node.js 20+.
 
-**Sous Windows, double-cliquez sur [`CrueProtect.bat`](CrueProtect.bat)** : au premier lancement il crée l'environnement Python et compile l'interface (quelques minutes), puis il démarre le serveur et ouvre http://localhost:8000 dans le navigateur. Fermez la fenêtre pour arrêter. Variables facultatives : `PORT` (autre port), `NOBROWSER=1` (ne pas ouvrir le navigateur).
+**Sous Windows, double-cliquez sur [`CrueProtect.bat`](CrueProtect.bat)** : au premier lancement il crée l'environnement Python et compile l'interface (quelques minutes, bien moins si [uv](https://docs.astral.sh/uv/) est installé), puis il démarre le serveur et ouvre http://localhost:8000 dans le navigateur. Fermez la fenêtre pour arrêter. Variables facultatives : `PORT` (autre port), `NOBROWSER=1` (ne pas ouvrir le navigateur).
 
 Installation manuelle (toutes plateformes) :
 
