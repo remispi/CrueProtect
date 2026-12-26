@@ -42,39 +42,29 @@ h2, h3, h4 { margin: 0; }
   align-items: center;
   gap: 12px;
   padding: 0 14px;
-  background: var(--blanc);
-  border-bottom: 1px solid var(--ligne);
   z-index: 1001;
   min-width: 0;
 }
-.marque { display: flex; align-items: center; gap: 9px; color: #03132f; white-space: nowrap; }
+.marque { display: flex; align-items: center; gap: 9px; color: #fff; white-space: nowrap; }
 .marque img { border-radius: 8px; display: block; }
 .mot-marque { display: grid; line-height: 1; }
 .mot-marque b { font-size: 17px; font-weight: 900; letter-spacing: 0.04em; }
-.mot-marque small { font-size: 9.5px; font-weight: 500; letter-spacing: 0.42em; color: #2f6fc4; margin-top: 2px; }
+.mot-marque small { font-size: 9.5px; font-weight: 500; letter-spacing: 0.42em; color: #6fb3ff; margin-top: 2px; }
 .espace { flex: 1; }
 .select-commune {
-  height: 34px; padding: 0 10px; border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--blanc);
+  height: 34px; padding: 0 10px; border: 1px solid var(--navy-ligne); border-radius: var(--rayon); background: var(--navy-2); color: #fff;
   max-width: 230px; min-width: 0;
 }
-.segmente { display: inline-flex; background: var(--fond); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 2px; }
-.segmente button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; color: var(--encre-2); white-space: nowrap; }
-.segmente button.actif { background: var(--marque); color: #fff; font-weight: 600; }
-.btn-icone { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--ligne); background: var(--blanc); font-size: 17px; color: var(--encre-2); flex: none; }
+.segmente { display: inline-flex; background: var(--navy-2); border: 1px solid var(--navy-ligne); border-radius: var(--rayon); padding: 2px; }
+.segmente button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; color: #b9cbe6; white-space: nowrap; }
+.segmente button.actif { background: #2f80e0; color: #fff; font-weight: 600; }
+.btn-icone { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--navy-ligne); background: var(--navy-2); font-size: 17px; color: #dbe7f7; flex: none; }
 .badge-simule { background: #fde8e6; color: var(--rouge); border: 1px solid #f3b8b2; padding: 4px 10px; border-radius: 99px; font-weight: 700; font-size: 12px; white-space: nowrap; }
 
 /* barre supérieure : navy du logo */
-.barre-haut { --navy: #03132f; --navy-2: #0c2550; --navy-ligne: #1f3d6e; background: var(--navy); border-bottom-color: var(--navy); color: #fff; }
-.barre-haut .marque { color: #fff; }
-.barre-haut .mot-marque small { color: #6fb3ff; }
-.barre-haut .select-commune { background: var(--navy-2); border-color: var(--navy-ligne); color: #fff; }
+.barre-haut { --navy: #03132f; --navy-2: #0c2550; --navy-ligne: #1f3d6e; background: var(--navy); border-bottom: 1px solid var(--navy); color: #fff; }
 .barre-haut .select-commune option { background: #fff; color: var(--encre); }
-.barre-haut .segmente { background: var(--navy-2); border-color: var(--navy-ligne); }
-.barre-haut .segmente button { color: #b9cbe6; }
 .barre-haut .segmente button:hover:not(.actif) { color: #fff; }
-.barre-haut .segmente button.actif { background: #2f80e0; color: #fff; }
-.barre-haut .btn-icone { background: var(--navy-2); border-color: var(--navy-ligne); color: #dbe7f7; }
-.barre-haut .badge-vigi { background: var(--navy-2); border-color: var(--navy-ligne); color: #fff; }
 .barre-haut .badge-vigi[style] { border-color: transparent; }
 .barre-haut .popover { color: var(--encre); }
 .barre-haut :focus-visible { outline-color: #6fb3ff; }
@@ -93,7 +83,7 @@ h2, h3, h4 { margin: 0; }
 /* ------------------------------------------------------------ vigicrues */
 .vigi { position: relative; }
 .badge-vigi {
-  display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--ligne); background: var(--fond);
+  display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--navy-ligne); background: var(--navy-2); color: #fff;
   border-radius: 99px; padding: 5px 12px; font-weight: 600; font-size: 13px; white-space: nowrap;
 }
 .point-live { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.8; animation: pulse 1.8s infinite; }
